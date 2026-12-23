@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102b46">
+  <title>DERMAQ | Dermatology Question Bank</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <aside class="sidebar" id="sidebar">
+    <div class="brand"><div class="brand-mark">D</div><div><strong>DERMAQ</strong><small>POSTGRADUATE QUESTION BANK</small></div></div>
+    <div class="nav-label">STUDY</div>
+    <button class="nav active" data-page="dashboard"><span>▦</span> Dashboard</button>
+    <button class="nav" data-page="questions"><span>▤</span> Question bank</button>
+    <button class="nav" data-page="mock"><span>◷</span> Mock examination</button>
+    <button class="nav" data-page="revision"><span>↻</span> Revision centre</button>
+    <div class="nav-label">YOUR ACCOUNT</div>
+    <button class="nav" data-page="performance"><span>▥</span> My performance</button>
+    <div class="sidebar-bottom"><div class="free-pill">● FREE BETA</div><small>Built for Sri Lankan postgraduate dermatology candidates.</small></div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <button class="mobile-menu" id="mobileMenu" aria-label="Open menu">☰</button>
+      <div class="crumb">DERMAQ <span>/</span> <b id="pageCrumb">Dashboard</b></div>
+      <div class="top-right"><span class="status-dot"></span><span>Demo mode</span><div class="avatar">D</div></div>
+    </header>
+    <div class="content">
+      <section class="page active" id="page-dashboard">
+        <div class="welcome-row"><div><p class="eyebrow">YOUR LEARNING SPACE</p><h1>Good day, Doctor.</h1><p class="muted">Build your knowledge, one question at a time.</p></div><button class="primary" data-go="questions">Start practising <span>→</span></button></div>
+        <div class="stat-grid">
+          <article class="stat-card"><div class="stat-icon blue">▤</div><div class="stat-label">Questions attempted</div><div class="stat-value" id="statAttempted">0</div><div class="stat-note">Across all topics</div></article>
+          <article class="stat-card"><div class="stat-icon green">✓</div><div class="stat-label">Correct answers</div><div class="stat-value" id="statCorrect">0%</div><div class="stat-note">Your overall accuracy</div></article>
+          <article class="stat-card"><div class="stat-icon amber">★</div><div class="stat-label">Bookmarked</div><div class="stat-value" id="statBookmarks">0</div><div class="stat-note">Saved for revision</div></article>
+          <article class="stat-card"><div class="stat-icon rose">↻</div><div class="stat-label">To revise</div><div class="stat-value" id="statWrong">0</div><div class="stat-note">Previously incorrect</div></article>
+        </div>
+        <div class="dashboard-grid">
+          <article class="panel">
+            <div class="panel-heading"><div><h2>Continue learning</h2><p class="muted">Choose a study mode to get started.</p></div></div>
+            <div class="action-list">
+              <button class="action-card" data-go="questions"><div class="action-icon">▤</div><div><strong>Question bank</strong><small>Practise by topic and question type</small></div><span>→</span></button>
+              <button class="action-card" data-go="mock"><div class="action-icon">◷</div><div><strong>Mock examination</strong><small>Try a timed practice paper</small></div><span>→</span></button>
+              <button class="action-card" data-go="revision"><div class="action-icon">↻</div><div><strong>Revision centre</strong><small>Review bookmarks and incorrect answers</small></div><span>→</span></button>
+            </div>
+          </article>
+          <article class="panel">
+            <div class="panel-heading"><div><h2>Study by subject</h2><p class="muted">Explore the question categories.</p></div></div>
+            <div id="subjectProgress" class="subject-list"></div>
+          </article>
+        </div>
+        <div class="notice"><strong>Educational resource notice</strong><p>DERMAQ is an independent study project. Demo questions are illustrative and are not official examination questions or a substitute for clinical judgement. Verify clinical content against current textbooks and guidelines.</p></div>
+      </section>
+
+      <section class="page" id="page-questions">
+        <div class="page-heading"><div><p class="eyebrow">PRACTICE MODE</p><h1>Question bank</h1><p class="muted">Work through questions at your own pace.</p></div><span class="count-chip" id="questionCount">0 questions</span></div>
+        <div class="filters">
+          <label>Subject<select id="subjectFilter"><option value="All">All subjects</option></select></label>
+          <label>Question type<select id="typeFilter"><option value="All">All types</option><option value="SBA">Single best answer</option><option value="TF">True / False</option></select></label>
+          <label>Search<input id="searchFilter" type="search" placeholder="Search topics or keywords"></label>
+        </div>
+        <div id="questionArea"></div>
+      </section>
+
+      <section class="page" id="page-mock">
+        <div class="page-heading"><div><p class="eyebrow">EXAM SIMULATION</p><h1>Mock examination</h1><p class="muted">Practise under timed conditions.</p></div></div>
+        <div class="mock-layout">
+          <article class="panel mock-intro"><div class="mock-symbol">◷</div><h2>Dermatology practice paper</h2><p class="muted">A short demonstration paper using sample questions. This is not an official selection examination paper.</p><div class="mock-facts"><div><strong>10</strong><small>Questions</small></div><div><strong>15 min</strong><small>Suggested time</small></div><div><strong>Mixed</strong><small>Question types</small></div></div><button class="primary full" id="startMock">Start mock examination →</button></article>
+          <article class="panel"><h2>How it works</h2><ul class="instructions"><li>Answer each question before moving on.</li><li>Use the question navigator to move between questions.</li><li>Submit to see your result and review answers.</li><li>Your demo progress is saved in this browser.</li></ul><div class="notice compact"><strong>Demo version</strong><p>Later we will configure examination length, timing, marking and secure answer handling through the database.</p></div></article>
+        </div>
+        <div id="mockArea"></div>
+      </section>
+
+      <section class="page" id="page-revision">
+        <div class="page-heading"><div><p class="eyebrow">TARGETED LEARNING</p><h1>Revision centre</h1><p class="muted">Return to questions you want to master.</p></div></div>
+        <div class="revision-tabs"><button class="tab active" data-revision="bookmarks">★ Bookmarked <span id="bookmarkTabCount">0</span></button><button class="tab" data-revision="wrong">↻ Incorrect answers <span id="wrongTabCount">0</span></button></div>
+        <div id="revisionArea"></div>
+      </section>
+
+      <section class="page" id="page-performance">
+        <div class="page-heading"><div><p class="eyebrow">YOUR PROGRESS</p><h1>My performance</h1><p class="muted">A snapshot of your practice activity on this device.</p></div></div>
+        <div class="stat-grid">
+          <article class="stat-card"><div class="stat-label">Attempted</div><div class="stat-value" id="perfAttempted">0</div></article>
+          <article class="stat-card"><div class="stat-label">Correct</div><div class="stat-value" id="perfCorrect">0</div></article>
+          <article class="stat-card"><div class="stat-label">Accuracy</div><div class="stat-value" id="perfAccuracy">0%</div></article>
+          <article class="stat-card"><div class="stat-label">Bookmarks</div><div class="stat-value" id="perfBookmarks">0</div></article>
+        </div>
+        <article class="panel"><div class="panel-heading"><div><h2>Performance by subject</h2><p class="muted">Based on questions you have attempted.</p></div></div><div id="performanceSubjects" class="subject-list"></div></article>
+        <button class="secondary danger-text" id="resetProgress">Reset demo progress on this device</button>
+      </section>
+      <footer>DERMAQ <span>•</span> Independent postgraduate learning project <span>•</span> Demo version</footer>
+    </div>
+  </main>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="questions.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
