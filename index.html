@@ -24,7 +24,7 @@
     <header class="topbar">
       <button class="mobile-menu" id="mobileMenu" aria-label="Open menu">☰</button>
       <div class="crumb">DERMAQ <span>/</span> <b id="pageCrumb">Dashboard</b></div>
-      <div class="top-right"><span class="status-dot"></span><span>Demo mode</span><div class="avatar">D</div></div>
+      <div class="top-right"><span class="status-dot" id="authDot"></span><span id="authStatus">Guest mode</span><button class="account-button" id="accountButton">Sign in</button><div class="avatar">D</div></div>
     </header>
     <div class="content">
       <section class="page active" id="page-dashboard">
@@ -91,7 +91,29 @@
       <footer>DERMAQ <span>•</span> Independent postgraduate learning project <span>•</span> Demo version</footer>
     </div>
   </main>
+  <div id="authModal" class="modal-backdrop" hidden>
+    <section class="auth-modal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+      <button class="modal-close" id="closeAuth" aria-label="Close">×</button>
+      <div class="auth-brand"><div class="brand-mark">D</div><strong>DERMAQ</strong></div>
+      <p class="eyebrow" id="authEyebrow">YOUR LEARNING ACCOUNT</p>
+      <h2 id="authTitle">Welcome back</h2>
+      <p class="muted" id="authDescription">Sign in to your DERMAQ account.</p>
+      <form id="authForm">
+        <div id="nameField" hidden><label for="fullName">Full name</label><input id="fullName" autocomplete="name" placeholder="Your full name"></div>
+        <label for="authEmail">Email address</label><input id="authEmail" type="email" required autocomplete="email" placeholder="doctor@example.com">
+        <label for="authPassword">Password</label><input id="authPassword" type="password" required minlength="8" autocomplete="current-password" placeholder="At least 8 characters">
+        <div id="authError" class="auth-message error" hidden></div>
+        <div id="authSuccess" class="auth-message success" hidden></div>
+        <button class="primary full" id="authSubmit" type="submit">Sign in</button>
+      </form>
+      <div class="auth-links"><button id="switchAuth">Create a free account</button><button id="forgotPassword">Forgot password?</button></div>
+      <p class="auth-footnote">DERMAQ is an educational resource. Do not enter patient-identifiable information.</p>
+    </section>
+  </div>
   <div id="toast" class="toast" role="status"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="auth.js"></script>
   <script src="questions.js"></script>
   <script src="app.js"></script>
 </body>
