@@ -48,7 +48,7 @@
    $("adminQuestionList").innerHTML=data.length?data.map(q=>{const topic=topics.find(t=>t.id===q.topic_id);const subject=subjects.find(s=>s.id===topic?.subject_id);return `<div class="admin-question-row"><div><strong>${esc(q.question_text)}</strong><small>${esc(subject?.name||"Subject")} · True/False · ${esc(q.difficulty)}</small></div><span class="status-tag ${q.status==="published"?"published":"draft"}">${esc(q.status)}</span><button class="secondary small" data-edit="${q.id}">Edit</button></div>`}).join(""):'<p class="muted">No questions have been added yet.</p>';
  }
  function resetForm(){
-   $("questionForm").reset();$("adminImagePreview").innerHTML="";$("editQuestionId").value="";$("stemEditor").innerHTML="";addStem();addStem();$("adminFormTitle").textContent="Add a True/False question";$("saveQuestion").textContent="Save as draft";$("publishQuestion").textContent="Save and publish";$("cancelEdit").hidden=true;msg("");
+   $("questionForm").reset();$("adminImagePreview").innerHTML="";$("editQuestionId").value="";$("stemEditor").innerHTML="";$("adminCommonExplanation").value="";for(let i=0;i<5;i++)addStem();$("adminFormTitle").textContent="Add a True/False question";$("saveQuestion").textContent="Save as draft";$("publishQuestion").textContent="Save and publish";$("cancelEdit").hidden=true;msg("");
  }
  async function uploadQuestionImage(questionId){
    const file=$("adminImageFile").files?.[0];
@@ -67,7 +67,9 @@
    const id=$("editQuestionId").value, stems=getStems();
    if(!$("adminSubject").value||!$("adminTopic").value)throw new Error("Choose both a subject and topic.");
    if(stems.length<2)throw new Error("Add at least two True/False statements.");
-   if(stems.some(s=>!s.text||!s.answer||!s.explanation))throw new Error("Complete every statement, answer and explanation.");
+   if(stems.some(s=>!s.text||!s.answer||!s.explanation))throw new Error("Complete every statement, answer and individual explanation.");
+   const commonExplanation=$("adminCommonExplanation").value.trim();
+   if(!commonExplanation)throw new Error("Add the common explanation for the whole question group.");
    const payload={topic_id:$("adminTopic").value,question_type:"TF",question_text:$("adminQuestionText").value.trim(),options:stems.map((s,i)=>({label:String(i+1),text:s.text})),difficulty:$("adminDifficulty").value.toLowerCase(),image_url:$("adminImage").value.trim()||null,status};
    if(!payload.question_text)throw new Error("Enter a question heading or lead-in.");
    let qid=id;
@@ -75,7 +77,7 @@
    else {const {data,error}=await A.client.from("questions").insert(payload).select("id").single();if(error)throw error;qid=data.id}
    payload.image_url=await uploadQuestionImage(qid);
    const {error:imageUpdateError}=await A.client.from("questions").update({image_url:payload.image_url}).eq("id",qid);if(imageUpdateError)throw imageUpdateError;
-   const key={question_id:qid,correct_indices:stems.map((s,i)=>s.answer==="T"?i:-1).filter(i=>i>=0),explanation:JSON.stringify(stems.map(s=>({answer:s.answer,explanation:s.explanation}))),reference:$("adminReference").value.trim()||null};
+   const key={question_id:qid,correct_indices:stems.map((s,i)=>s.answer==="T"?i:-1).filter(i=>i>=0),explanation:JSON.stringify(stems.map(s=>({answer:s.answer,explanation:s.explanation,commonExplanation}))),reference:$("adminReference").value.trim()||null};
    const {error}=await A.client.from("answer_keys").upsert(key,{onConflict:"question_id"});if(error)throw error;
    resetForm();await refreshList();toast(status==="published"?"Question group published":"Question group saved as draft");
  }
@@ -88,6 +90,7 @@
    $("editQuestionId").value=id;$("adminDifficulty").value=(q.difficulty||"moderate").replace(/^./,x=>x.toUpperCase());
    $("adminQuestionText").value=q.question_text;$("adminImage").value=q.image_url||"";$("adminImagePreview").innerHTML=q.image_url?`<img src="${esc(q.image_url)}" alt="Current question image">`:"";$("adminReference").value=k.reference||"";
    let details=[];try{details=JSON.parse(k.explanation||"[]")}catch{}
+   $("adminCommonExplanation").value=details.find(d=>d.commonExplanation)?.commonExplanation||"";
    $("stemEditor").innerHTML="";
    (q.options||[]).forEach((o,i)=>{const d=details[i]||{};const isTrue=(k.correct_indices||[]).includes(i);addStem(typeof o==="string"?o:o.text,d.answer||(isTrue?"T":"F"),d.explanation||"")});
    $("adminFormTitle").textContent="Edit True/False question";$("saveQuestion").textContent="Update draft";$("publishQuestion").textContent="Update and publish";$("cancelEdit").hidden=false;
