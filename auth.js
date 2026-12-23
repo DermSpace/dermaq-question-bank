@@ -30,6 +30,7 @@
   }
   function updateUser(user) {
     window.DERMAQ_AUTH.user = user || null;
+    window.dispatchEvent(new Event("dermaq-auth-updated"));
     $("authStatus").textContent = user ? (user.email || "Signed in") : "Guest mode";
     $("authDot").style.background = user ? "#25a477" : "#9aa7b2";
     $("accountButton").textContent = user ? "Sign out" : "Sign in";

@@ -15,6 +15,8 @@
     <button class="nav" data-page="questions"><span>▤</span> Question bank</button>
     <button class="nav" data-page="mock"><span>◷</span> Mock examination</button>
     <button class="nav" data-page="revision"><span>↻</span> Revision centre</button>
+    <div class="nav-label">ADMINISTRATION</div>
+    <button class="nav admin-nav" data-page="admin" id="adminNav" hidden><span>⚙</span> Admin dashboard</button>
     <div class="nav-label">YOUR ACCOUNT</div>
     <button class="nav" data-page="performance"><span>▥</span> My performance</button>
     <div class="sidebar-bottom"><div class="free-pill">● FREE BETA</div><small>Built for Sri Lankan postgraduate dermatology candidates.</small></div>
@@ -88,6 +90,35 @@
         <article class="panel"><div class="panel-heading"><div><h2>Performance by subject</h2><p class="muted">Based on questions you have attempted.</p></div></div><div id="performanceSubjects" class="subject-list"></div></article>
         <button class="secondary danger-text" id="resetProgress">Reset demo progress on this device</button>
       </section>
+      <section class="page" id="page-admin">
+        <div class="page-heading"><div><p class="eyebrow">CONTENT MANAGEMENT</p><h1>Admin dashboard</h1><p class="muted">Create and manage the DERMAQ question bank.</p></div><span class="count-chip" id="adminQuestionCount">Loading…</span></div>
+        <div class="admin-warning"><strong>Administrator access</strong><p>Only accounts with the admin role can use these tools. Correct answers are saved separately from public question content.</p></div>
+        <div class="admin-grid">
+          <article class="panel admin-form-panel">
+            <div class="panel-heading"><div><h2 id="adminFormTitle">Add a question</h2><p class="muted">Enter the question, options and answer key.</p></div></div>
+            <form id="questionForm" class="admin-form">
+              <input type="hidden" id="editQuestionId">
+              <label>Subject<select id="adminSubject" required><option value="">Loading subjects…</option></select></label>
+              <label>Topic<select id="adminTopic" required><option value="">Select a subject first</option></select></label>
+              <label class="wide">Question heading / lead-in<textarea id="adminQuestionText" rows="2" required placeholder="e.g. Regarding psoriasis:"></textarea></label>
+              <label>Difficulty<select id="adminDifficulty"><option>Easy</option><option selected>Moderate</option><option>Hard</option></select></label>
+              <label>Image URL (optional)<input id="adminImage" type="url" placeholder="https://…"></label>
+              <div class="wide"><div class="stems-heading"><strong>True / False statements</strong><button class="secondary small" type="button" id="addStem">+ Add statement</button></div><p class="muted">Each statement needs its own True/False answer and a clear explanation.</p><div id="stemEditor"></div></div>
+              <label class="wide">Reference(s)<input id="adminReference" placeholder="Textbook, guideline, DOI or URL"></label>
+              <div class="wide admin-actions"><button class="primary" type="submit" id="saveQuestion">Save as draft</button><button class="secondary" type="button" id="publishQuestion">Save and publish</button><button class="secondary" type="button" id="cancelEdit" hidden>Cancel edit</button></div>
+              <div class="wide" id="adminMessage" role="status"></div>
+            </form>
+          </article>
+          <article class="panel">
+            <div class="panel-heading"><div><h2>Bulk upload</h2><p class="muted">Import questions from a CSV file.</p></div></div>
+            <p class="muted">Import True/False question groups. Statements, answers and explanations are aligned by their position in the pipe-separated fields.</p>
+            <a class="secondary download-template" href="dermaq-question-template.csv" download>Download CSV template</a>
+            <label class="upload-zone" for="csvUpload"><span>⇧</span><strong>Choose a CSV file</strong><small>Review the template before importing.</small><input id="csvUpload" type="file" accept=".csv,text/csv"></label>
+            <div id="csvPreview" class="csv-preview"></div>
+          </article>
+        </div>
+        <article class="panel admin-list-panel"><div class="panel-heading"><div><h2>Question library</h2><p class="muted">Review drafts and published questions.</p></div><button class="secondary" id="refreshAdmin">Refresh</button></div><div id="adminQuestionList" class="admin-question-list">Loading…</div></article>
+      </section>
       <footer>DERMAQ <span>•</span> Independent postgraduate learning project <span>•</span> Demo version</footer>
     </div>
   </main>
@@ -116,5 +147,6 @@
   <script src="auth.js"></script>
   <script src="questions.js"></script>
   <script src="app.js"></script>
+  <script src="admin.js"></script>
 </body>
 </html>

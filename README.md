@@ -1,26 +1,28 @@
-# DERMAQ – Supabase authentication update
+# DERMAQ Admin Dashboard – True/False format
 
-Upload all files in this folder to the root of the existing GitHub repository, replacing older files, then commit.
+## Install
+Upload all files in this folder to the root of `dermspace/dermaq-question-bank`, replacing existing files. Preserve the Supabase URL and publishable key in `config.js`. Commit to `main`.
 
-## Supabase configuration
-In Authentication → URL Configuration:
-- Site URL: https://dermspace.github.io/dermaq-question-bank/
-- Add that same URL to Redirect URLs.
+## Supabase setup
+Run `SUPABASE-ADMIN-SETUP.sql` in Supabase SQL Editor. Confirm the designated administrator still has `profiles.role = 'admin'`.
 
-In Authentication → Sign In / Providers → Email, ensure email/password is enabled.
+## Question format
+DERMAQ uses only True/False question groups. Each group has a lead-in and multiple independent statements. Every statement has its own True/False key and detailed explanation. Correct indices and per-statement explanations are stored in the protected `answer_keys` table, not in public question options.
 
-`config.js` contains the project URL and public publishable key supplied by the owner. Never add a secret/service_role key.
+## Scoring specification
+For each statement: +1 for a correct response, -1 for an incorrect response, 0 if unanswered. Group score is the sum of statement marks. Example: 3 correct and 2 incorrect = 1 mark. The student-side marking/result UI is not yet implemented.
 
-## Current functionality
-- Email/password registration
-- Sign in and sign out
-- Email confirmation flow (if enabled in Supabase)
-- Password reset email request
-- Automatic profile creation through the SQL trigger already installed
+## CSV import
+Use `dermaq-question-template.csv`.
+Columns: subject, topic, question, statements, answers, explanations, difficulty, reference, image_url, status.
+- `statements`: each statement separated by `|`
+- `answers`: T or F for each statement, in matching order, separated by `|`
+- `explanations`: one explanation per statement, same order, separated by `|`
+- subject and topic names must already exist in Supabase.
+Avoid using the pipe character within a statement or explanation.
 
-## Limitations
-- Question attempts and bookmarks still use browser local storage and are not synced across devices.
-- Sample question content is still in questions.js.
-- Sample answer keys are visible in front-end JavaScript; do not use for a real high-stakes or paid examination.
-- Secure server-side marking, admin provisioning and question management are still required.
-- Verify all medical content and references before public release.
+## Limitations before launch
+- The student question interface still needs conversion to live Supabase True/False question groups and per-statement explanations.
+- Server-side marking and result storage must be implemented and tested before real exam use.
+- Image URL accepts hosted HTTPS URLs; direct image uploads require a later Supabase Storage feature.
+- Do not expose service-role keys in browser code.
