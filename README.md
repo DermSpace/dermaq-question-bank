@@ -26,3 +26,10 @@ Avoid using the pipe character within a statement or explanation.
 - Server-side marking and result storage must be implemented and tested before real exam use.
 - Image URL accepts hosted HTTPS URLs; direct image uploads require a later Supabase Storage feature.
 - Do not expose service-role keys in browser code.
+
+
+## Direct image upload
+1. In Supabase, open SQL Editor, create a new query, paste and run `SUPABASE-IMAGE-STORAGE-SETUP.sql`.
+2. Upload all updated project files to the GitHub repository root, replacing the previous versions.
+3. In the Admin Dashboard, choose an image in the new Attach an image field. Supported formats: JPG, PNG, WebP and GIF; maximum 8 MB.
+4. The image is uploaded to the `question-images` Supabase Storage bucket and linked to the question. Public users can view images attached to published content; only admins can upload, replace or delete stored images.

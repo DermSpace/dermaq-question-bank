@@ -39,7 +39,19 @@
    $("adminQuestionList").innerHTML=data.length?data.map(q=>`<div class="admin-question-row"><div><strong>${esc(q.question_text)}</strong><small>${esc(subjects.find(s=>s.id===q.subject_id)?.name||"Subject")} · True/False · ${esc(q.difficulty)}</small></div><span class="status-tag ${q.status==="published"?"published":"draft"}">${esc(q.status)}</span><button class="secondary small" data-edit="${q.id}">Edit</button></div>`).join(""):'<p class="muted">No questions have been added yet.</p>';
  }
  function resetForm(){
-   $("questionForm").reset();$("editQuestionId").value="";$("stemEditor").innerHTML="";addStem();addStem();$("adminFormTitle").textContent="Add a True/False question";$("saveQuestion").textContent="Save as draft";$("publishQuestion").textContent="Save and publish";$("cancelEdit").hidden=true;msg("");
+   $("questionForm").reset();$("adminImagePreview").innerHTML="";$("editQuestionId").value="";$("stemEditor").innerHTML="";addStem();addStem();$("adminFormTitle").textContent="Add a True/False question";$("saveQuestion").textContent="Save as draft";$("publishQuestion").textContent="Save and publish";$("cancelEdit").hidden=true;msg("");
+ }
+ async function uploadQuestionImage(questionId){
+   const file=$("adminImageFile").files?.[0];
+   if(!file)return $("adminImage").value.trim()||null;
+   if(!["image/jpeg","image/png","image/webp","image/gif"].includes(file.type))throw new Error("Choose a JPG, PNG, WebP or GIF image.");
+   if(file.size>8*1024*1024)throw new Error("Image must be 8 MB or smaller.");
+   const ext=({"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/gif":"gif"})[file.type];
+   const path=`${questionId}/${Date.now()}.${ext}`;
+   const {error}=await A.client.storage.from("question-images").upload(path,file,{contentType:file.type,upsert:false});
+   if(error)throw new Error(`Image upload failed: ${error.message}`);
+   const {data}=A.client.storage.from("question-images").getPublicUrl(path);
+   return data.publicUrl;
  }
  async function saveQuestion(status){
    if(!isAdmin)throw new Error("Administrator access required.");
@@ -52,6 +64,8 @@
    let qid=id;
    if(id){const {error}=await A.client.from("questions").update(payload).eq("id",id);if(error)throw error}
    else {const {data,error}=await A.client.from("questions").insert(payload).select("id").single();if(error)throw error;qid=data.id}
+   payload.image_url=await uploadQuestionImage(qid);
+   const {error:imageUpdateError}=await A.client.from("questions").update({image_url:payload.image_url}).eq("id",qid);if(imageUpdateError)throw imageUpdateError;
    const key={question_id:qid,correct_indices:stems.map((s,i)=>s.answer==="T"?i:-1).filter(i=>i>=0),explanation:JSON.stringify(stems.map(s=>({answer:s.answer,explanation:s.explanation}))),reference:$("adminReference").value.trim()||null};
    const {error}=await A.client.from("answer_keys").upsert(key,{onConflict:"question_id"});if(error)throw error;
    resetForm();await refreshList();toast(status==="published"?"Question group published":"Question group saved as draft");
@@ -61,7 +75,7 @@
    if(error)throw error;if(ke)throw ke;
    $("adminSubject").value=q.subject_id;fillTopics();$("adminTopic").value=q.topic_id;
    $("editQuestionId").value=id;$("adminDifficulty").value=(q.difficulty||"moderate").replace(/^./,x=>x.toUpperCase());
-   $("adminQuestionText").value=q.question_text;$("adminImage").value=q.image_url||"";$("adminReference").value=k.reference||"";
+   $("adminQuestionText").value=q.question_text;$("adminImage").value=q.image_url||"";$("adminImagePreview").innerHTML=q.image_url?`<img src="${esc(q.image_url)}" alt="Current question image">`:"";$("adminReference").value=k.reference||"";
    let details=[];try{details=JSON.parse(k.explanation||"[]")}catch{}
    $("stemEditor").innerHTML="";
    (q.options||[]).forEach((o,i)=>{const d=details[i]||{};const isTrue=(k.correct_indices||[]).includes(i);addStem(typeof o==="string"?o:o.text,d.answer||(isTrue?"T":"F"),d.explanation||"")});
@@ -90,6 +104,7 @@
    $("csvPreview").innerHTML=`<p class="${errors.length?"admin-error":"admin-success"}">Imported ${count} question groups.${errors.length?"<br>"+errors.map(esc).join("<br>"):""}</p>`;csvRows=[];await refreshList();
  }
  $("adminSubject").addEventListener("change",fillTopics);$("addStem").addEventListener("click",()=>addStem());
+ $("adminImageFile").addEventListener("change",e=>{const f=e.target.files?.[0];if(!f){$("adminImagePreview").innerHTML="";return}if(f.size>8*1024*1024){msg("Image must be 8 MB or smaller.");e.target.value="";return}const url=URL.createObjectURL(f);$("adminImagePreview").innerHTML=`<img src="${url}" alt="Selected question image">`});
  $("questionForm").addEventListener("submit",async e=>{e.preventDefault();try{msg("Saving…",true);await saveQuestion("draft")}catch(err){msg(err.message)}});
  $("publishQuestion").addEventListener("click",async()=>{try{msg("Publishing…",true);await saveQuestion("published")}catch(err){msg(err.message)}});
  $("cancelEdit").addEventListener("click",resetForm);$("refreshAdmin").addEventListener("click",refreshList);
